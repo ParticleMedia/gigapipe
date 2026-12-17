@@ -7,6 +7,12 @@ name: Integration (reflected-XSS / Content-Type)
 on:
   pull_request:
     branches: [ "master" ]
+    paths:
+      - '**.go'
+      - go.mod
+      - go.sum
+      - 'ctrl/qryn/sql/**'
+      - .github/workflows/integration.yml
 
 jobs:
   integration:

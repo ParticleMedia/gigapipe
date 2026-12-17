@@ -3,6 +3,12 @@ name: Go Build CI
 on:
   pull_request:
     branches: [ "master" ]
+    paths:
+      - '**.go'
+      - go.mod
+      - go.sum
+      - 'ctrl/qryn/sql/**'
+      - .github/workflows/go.yml
 
 jobs:
 
