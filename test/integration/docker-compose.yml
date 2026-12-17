@@ -3,7 +3,9 @@
 # changes. Driven by run.sh.
 services:
   clickhouse:
-    image: clickhouse/clickhouse-server:24.9.1
+    image: clickhouse/clickhouse-server:26.7
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
       interval: 2s
