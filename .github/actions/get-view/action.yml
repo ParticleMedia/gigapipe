@@ -1,8 +1,0 @@
-name: pull view action
-runs:
-  using: "composite"
-  steps:
-    - run: |
-        wget https://github.com/metrico/qryn-view/releases/download/$TAG/dist.zip && \
-        unzip -d view/dist -o dist.zip && rm dist.zip
-      shell: bash

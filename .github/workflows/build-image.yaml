@@ -1,0 +1,53 @@
+name: Build image
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-image-${{ github.sha }}
+
+env:
+  AWS_REGION: us-west-2
+  ECR_REGISTRY: 047545107514.dkr.ecr.us-west-2.amazonaws.com
+  ECR_REPOSITORY: particlemedia/gigapipe
+  UPSTREAM_VERSION: v5.1.1
+
+jobs:
+  build:
+    if: github.repository == 'ParticleMedia/gigapipe' && github.ref == 'refs/heads/master'
+    runs-on:
+      group: Checks
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve tag
+        id: tag
+        run: |
+          tag="${UPSTREAM_VERSION}-${GITHUB_SHA::7}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if out="$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$tag" 2>&1)"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "$tag already exists, nothing to build"
+          elif grep -q ImageNotFoundException <<< "$out"; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$out"
+            exit 1
+          fi
+
+      - uses: aws-actions/amazon-ecr-login@v2
+        if: steps.tag.outputs.exists == 'false'
+      - uses: docker/setup-buildx-action@v3
+        if: steps.tag.outputs.exists == 'false'
+      - uses: docker/build-push-action@v6
+        if: steps.tag.outputs.exists == 'false'
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ steps.tag.outputs.tag }}
